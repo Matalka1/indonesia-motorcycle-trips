@@ -19,8 +19,6 @@
   #top .intro { flex: 1 1 auto; min-width: 0; max-width: 760px; color: #cfd4da; font-size: 13px; }
   #top .intro p { margin: 0 0 5px; }
   #top .intro .note { color: var(--muted); font-size: 12px; }
-  #top .x { margin-left: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; padding: 2px 6px; }
-  #top.closed .intro { display: none; }
   #top { position: relative; }
   #legend { margin-left: auto; align-self: center; flex: none; background: rgba(255,255,255,.04); border: 1px solid #3a4148;
     border-radius: 10px; padding: 7px 14px 8px; font-size: 12px; color: #dfe3e7; }
@@ -28,7 +26,6 @@
   #legend .grid { display: grid; grid-template-columns: auto auto; column-gap: 18px; row-gap: 3px; }
   #legend .row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   #legend .row svg, #legend .row img { flex: none; width: 30px; height: 18px; object-fit: contain; }
-  #top #legend + .x { margin-left: 6px; align-self: flex-start; }
   #app { display: flex; flex: 1; min-height: 0; }
   #map { flex: 1; position: relative; }
   #side { width: 360px; max-width: 92vw; background: var(--panel); border-left: 1px solid var(--line);
@@ -105,7 +102,6 @@
     .maplibregl-ctrl-bottom-left { left: 10px; bottom: 84px; }
     #top { flex-direction: column; gap: 6px; padding: 12px 14px; }
     #top .t h1 { font-size: 18px; }
-    #top .x { position: absolute; right: 8px; top: 8px; }
     #legend { margin-left: 0; align-self: stretch; padding: 6px 10px; font-size: 11px; }
     #legend .grid { column-gap: 10px; }
     #legend .row svg, #legend .row img { width: 24px; }
@@ -129,7 +125,6 @@
       <div class="row"><svg viewBox="0 0 34 18"><circle cx="17" cy="9" r="4.2" fill="none" stroke="#e6e9ed" stroke-width="1.4"/></svg>Break (on a picked day)</div>
     </div>
   </div>
-  <button class="x" title="Hide the intro" onclick="this.parentNode.classList.toggle('closed'); this.textContent = this.parentNode.classList.contains('closed') ? '▾' : '×'; setTimeout(() => map.resize(), 30)">×</button>
 </header>
 <div id="app">
   <div id="map"><div id="credit"></div><div id="menu"></div><div id="bm"><div id="bm-satellite" title="Satellite"></div><div id="bm-voyager" title="Colour"></div></div><button id="toggle">☰ Days</button>
