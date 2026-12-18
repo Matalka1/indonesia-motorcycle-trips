@@ -15,26 +15,20 @@
     display: flex; gap: 28px; align-items: flex-start; }
   #top .t h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
   #top .t .by { color: var(--muted); margin-top: 3px; font-size: 13px; }
-  #top .intro { max-width: 760px; color: #cfd4da; font-size: 13px; }
+  #top .t { flex: none; white-space: nowrap; }
+  #top .intro { flex: 1 1 auto; min-width: 0; max-width: 760px; color: #cfd4da; font-size: 13px; }
   #top .intro p { margin: 0 0 5px; }
   #top .intro .note { color: var(--muted); font-size: 12px; }
-  #top .x { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 18px; padding: 2px 6px; }
+  #top .x { margin-left: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; padding: 2px 6px; }
   #top.closed .intro { display: none; }
   #top { position: relative; }
-  #legbtn { margin-left: auto; align-self: flex-start; background: rgba(255,255,255,.06); border: 1px solid #3a4148; color: #cfd4da;
-    border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer; white-space: nowrap; }
-  #legbtn:hover, #legbtn.on { border-color: var(--accent); color: #fff; }
-  #top #legbtn + .x { margin-left: 4px; }
-  #legend { display: none; position: absolute; right: 14px; top: calc(100% + 8px); z-index: 20; width: 236px;
-    background: rgba(22,25,29,.96); border: 1px solid #3a4148; border-radius: 10px; padding: 10px 12px 8px;
-    box-shadow: 0 8px 28px rgba(0,0,0,.5); font-size: 12px; color: #dfe3e7; }
-  #legend.open { display: block; }
-  #legend .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
-    font-size: 10px; letter-spacing: 1.2px; color: var(--muted); }
-  #legend .hd button { background: none; border: 0; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 2px; }
-  #legend .row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-  #legend .row svg, #legend .row img { flex: none; width: 34px; height: 18px; object-fit: contain; }
-  #legend .row small { color: var(--muted); }
+  #legend { margin-left: auto; align-self: center; flex: none; background: rgba(255,255,255,.04); border: 1px solid #3a4148;
+    border-radius: 10px; padding: 7px 14px 8px; font-size: 12px; color: #dfe3e7; }
+  #legend .hd { font-size: 9.5px; letter-spacing: 1.4px; color: var(--muted); margin-bottom: 4px; }
+  #legend .grid { display: grid; grid-template-columns: auto auto; column-gap: 18px; row-gap: 3px; }
+  #legend .row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  #legend .row svg, #legend .row img { flex: none; width: 30px; height: 18px; object-fit: contain; }
+  #top #legend + .x { margin-left: 6px; align-self: flex-start; }
   #app { display: flex; flex: 1; min-height: 0; }
   #map { flex: 1; position: relative; }
   #side { width: 360px; max-width: 92vw; background: var(--panel); border-left: 1px solid var(--line);
@@ -112,6 +106,9 @@
     #top { flex-direction: column; gap: 6px; padding: 12px 14px; }
     #top .t h1 { font-size: 18px; }
     #top .x { position: absolute; right: 8px; top: 8px; }
+    #legend { margin-left: 0; align-self: stretch; padding: 6px 10px; font-size: 11px; }
+    #legend .grid { column-gap: 10px; }
+    #legend .row svg, #legend .row img { width: 24px; }
   }
 </style>
 </head>
@@ -123,14 +120,14 @@
     <p>Pick a day to follow the ride, drag the slider to move through time, or click the route to see when I was there.</p>
     <p class="note">Routes and times come from my Google Maps Timeline, matched to the roads I rode.</p>
   </div>
-  <button id="legbtn" title="What the symbols mean" onclick="toggleLegend()">Legend ▾</button>
-  <div id="legend" role="dialog" aria-label="Map legend">
-    <div class="hd"><span>LEGEND</span><button title="Minimise" onclick="toggleLegend(false)">–</button></div>
-    <div class="row"><svg viewBox="0 0 34 18"><path d="M2 12 C8 4 12 15 17 9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M17 9 C22 3 27 14 32 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M2 12 C8 4 12 15 17 9" stroke="#e41a1c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M17 9 C22 3 27 14 32 6" stroke="#377eb8" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><div>Route, one colour per day<br><small>Town days share the ride's colour</small></div></div>
-    <div class="row"><img id="leg-moto" alt=""><div>Me, at the slider's time</div></div>
-    <div class="row"><img id="leg-bed" alt=""><div>Overnight stop</div></div>
-    <div class="row"><svg viewBox="0 0 34 18"><circle cx="17" cy="9" r="4.2" fill="none" stroke="#e6e9ed" stroke-width="1.4"/></svg><div>Break<br><small>Shown when a day is picked</small></div></div>
-    <div class="row"><svg viewBox="0 0 34 18"><text x="17" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">Abc</text></svg><div>Towns<br><small>More appear as you zoom in</small></div></div>
+  <div id="legend" aria-label="Map legend">
+    <div class="hd">LEGEND</div>
+    <div class="grid">
+      <div class="row"><svg viewBox="0 0 34 18"><path d="M2 12 C8 4 12 15 17 9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M17 9 C22 3 27 14 32 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M2 12 C8 4 12 15 17 9" stroke="#e41a1c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M17 9 C22 3 27 14 32 6" stroke="#377eb8" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Route, one colour per day</div>
+      <div class="row"><img id="leg-bed" alt="">Overnight stop</div>
+      <div class="row"><img id="leg-moto" alt="">Me, at the slider's time</div>
+      <div class="row"><svg viewBox="0 0 34 18"><circle cx="17" cy="9" r="4.2" fill="none" stroke="#e6e9ed" stroke-width="1.4"/></svg>Break (on a picked day)</div>
+    </div>
   </div>
   <button class="x" title="Hide the intro" onclick="this.parentNode.classList.toggle('closed'); this.textContent = this.parentNode.classList.contains('closed') ? '▾' : '×'; setTimeout(() => map.resize(), 30)">×</button>
 </header>
@@ -253,11 +250,6 @@ const SVG_BED = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" 
   <rect x="13" y="19" width="5" height="27" rx="1.5" fill="#fff"/><rect x="13" y="34" width="38" height="7" rx="1.5" fill="#fff"/>
   <rect x="46" y="34" width="5" height="12" rx="1.5" fill="#fff"/><rect x="20" y="27" width="10" height="6" rx="3" fill="#fff"/>
   <path d="M31 33 L31 30 Q31 27 34 27 L47 27 Q51 27 51 31 L51 33 Z" fill="#fff"/></svg>`;
-function toggleLegend(force) {
-  const on = document.getElementById("legend").classList.toggle("open", force);
-  document.getElementById("legbtn").classList.toggle("on", on);
-  document.getElementById("legbtn").textContent = on ? "Legend ▴" : "Legend ▾";
-}
 document.getElementById("leg-moto").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMoto(false));
 document.getElementById("leg-bed").src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_BED);
 function loadIcon(map, name, svg, px) {
