@@ -223,6 +223,7 @@ const pad = n => String(n).padStart(2, "0");
 const dt = m => new Date(m * 60000);
 const hhmm = m => { const d = dt(m); return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); };
 const dm = m => { const d = dt(m); return d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
+const dmy = m => dm(m) + "/" + String(dt(m).getUTCFullYear()).slice(2);  // slider ends only
 const longDay = m => { const d = dt(m); return DOW[d.getUTCDay()] + " " + d.getUTCDate() + " " + MON[d.getUTCMonth()]; };
 const tripOf = n => DATA.trips.find(t => t.trip === n);
 const PAD_MIN = 10;
@@ -429,8 +430,8 @@ function setSegments(segs) {
   S.segs = segs; S.total = segs.reduce((n, s) => n + s.e - s.s + 1, 0); S.v = 0;
   slider.max = S.total - 1; slider.value = 0;
   const a = segs[0].s, z = segs[segs.length - 1].e, multiDay = Math.floor(a / 1440) !== Math.floor(z / 1440);
-  document.getElementById("tstart").textContent = multiDay ? dm(a) : hhmm(a);
-  document.getElementById("tend").textContent = multiDay ? dm(z) : hhmm(z);
+  document.getElementById("tstart").textContent = multiDay ? dmy(a) : hhmm(a);
+  document.getElementById("tend").textContent = multiDay ? dmy(z) : hhmm(z);
   draw();
 }
 const allTrips = () => DATA.trips.map(T => ({ trip: T.trip,
