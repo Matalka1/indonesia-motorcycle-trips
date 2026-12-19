@@ -16,7 +16,7 @@
   #top .t h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
   #top .t .by { color: var(--muted); margin-top: 3px; font-size: 13px; }
   #top .t { flex: none; white-space: nowrap; }
-  #top .intro { flex: 1 1 auto; min-width: 0; max-width: 760px; color: #cfd4da; font-size: 13px; }
+  #top .intro { flex: 1 1 0; min-width: 0; max-width: 760px; color: #cfd4da; font-size: 13px; }
   #top .intro p { margin: 0 0 5px; }
   #top .intro .note { color: var(--muted); font-size: 12px; }
   #top { position: relative; }
@@ -93,12 +93,32 @@
   #alt.none .bike { opacity: .25; } #alt.none .val { color: #aab3bc; font-weight: 500; font-size: 11px; }
   .jumping .maplibregl-canvas-container { cursor: crosshair !important; }
   .maplibregl-ctrl-attrib { display: none !important; }
+  /* full-screen map button (bottom right, above the credit line) */
+  #fs { position: absolute; bottom: 30px; right: 10px; z-index: 6; width: 38px; height: 38px; padding: 0; border-radius: 9px;
+    background: rgba(20,23,27,.42); border: 1px solid rgba(255,255,255,.38); color: #fff; cursor: pointer;
+    display: grid; place-items: center; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+  #fs:hover { background: rgba(20,23,27,.68); }
+  #fs svg { width: 20px; height: 20px; }
+  body.mapfull #top, body.mapfull #side, body.mapfull #toggle { display: none !important; }
+  /* in-between widths (small laptops, iPad): let the legend drop under the description instead of squashing it */
+  #top { flex-wrap: wrap; row-gap: 10px; }
+  #top .intro { min-width: 300px; }
+  /* short screens (phones held sideways): keep just the title so the map has room */
+  @media (max-height: 520px) and (min-width: 761px) {
+    #top { padding: 8px 16px; }
+    #top .t h1 { font-size: 17px; }
+    #top .t .by { font-size: 12px; }
+    #top .intro, #legend { display: none; }
+    #side { width: 280px; }
+  }
   @media (max-width: 760px) {
     #app { flex-direction: column; }
     #side { width: 100%; max-width: none; height: 46%; border-left: 0; border-top: 1px solid var(--line); }
     #side.hidden { display: none; }
     #toggle { display: block; }
     #hud { top: 52px; transform: scale(.72); transform-origin: top right; }
+    #fs { bottom: 46px; }
     .maplibregl-ctrl-bottom-left { left: 10px; bottom: 84px; }
     #top { flex-direction: column; gap: 6px; padding: 12px 14px; }
     #top .t h1 { font-size: 18px; }
@@ -128,6 +148,7 @@
 </header>
 <div id="app">
   <div id="map"><div id="credit"></div><div id="menu"></div><div id="bm"><div id="bm-satellite" title="Satellite"></div><div id="bm-voyager" title="Colour"></div></div><button id="toggle">☰ Days</button>
+    <button id="fs" title="Full-screen map" aria-label="Full-screen map"></button>
     <div id="hud">
       <svg id="north" viewBox="0 0 46 58" aria-label="North arrow"><title>North</title>
         <text x="23" y="13" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="13" fill="#fff" stroke="#1e1e1e" stroke-width="3" paint-order="stroke">N</text>
@@ -295,7 +316,7 @@ const map = new maplibregl.Map({
     ],
   },
 });
-map.touchZoomRotate.disableRotation();
+map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
 
@@ -552,6 +573,33 @@ function goTo(c) {
   S.v = c.m - S.segs[0].s; draw();
   entry.row.scrollIntoView({ block: "nearest" });
 }
+
+// ---------------------------------------------------------------- full-screen map
+// Hides the header and the Trip Days panel so the map fills the screen. Where the browser allows it
+// (computers, Android, iPad) it also goes properly full screen; on iPhone the map just fills the page.
+const fsBtn = document.getElementById("fs");
+const ICON_ENTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICON_EXIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function setMapFull(on) {
+  document.body.classList.toggle("mapfull", on);
+  fsBtn.innerHTML = on ? ICON_EXIT : ICON_ENTER;
+  fsBtn.title = on ? "Exit full screen" : "Full-screen map"; fsBtn.setAttribute("aria-label", fsBtn.title);
+  setTimeout(() => map.resize(), 60);
+}
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+fsBtn.onclick = () => {
+  const on = !document.body.classList.contains("mapfull");
+  setMapFull(on);
+  const root = document.documentElement;
+  try {
+    if (on && !fsEl()) { const go = root.requestFullscreen || root.webkitRequestFullscreen; if (go) { const r = go.call(root); if (r && r.catch) r.catch(() => {}); } }
+    if (!on && fsEl()) { const out = document.exitFullscreen || document.webkitExitFullscreen; if (out) { const r = out.call(document); if (r && r.catch) r.catch(() => {}); } }
+  } catch (e) {}
+};
+for (const ev of ["fullscreenchange", "webkitfullscreenchange"])   // Esc or the browser's own exit also leaves map-only mode
+  document.addEventListener(ev, () => { if (!fsEl() && document.body.classList.contains("mapfull")) setMapFull(false); });
+window.addEventListener("orientationchange", () => setTimeout(() => map.resize(), 200));
+setMapFull(false);
 
 // ---------------------------------------------------------------- small screens
 document.getElementById("toggle").onclick = () => { document.getElementById("side").classList.toggle("hidden"); setTimeout(() => map.resize(), 50); };
